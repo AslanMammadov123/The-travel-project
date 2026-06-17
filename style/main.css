@@ -1,0 +1,32 @@
+/* Tailwind Base Overrides */
+html {
+    scroll-behavior: smooth;
+    /* Hide scrollbar for a cleaner overall look if desired, but primarily we want it for the reel container */
+}
+
+/* Hide scrollbar for the horizontal reel feed */
+.reel-container::-webkit-scrollbar {
+    display: none;
+}
+.reel-container {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+}
+
+/* Custom form elements styling to maintain dark mode aesthetic */
+input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    opacity: 0.5;
+    cursor: pointer;
+}
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+}
+
+/* Remove default select arrow and add custom padding if needed, though Tailwind appearance-none handles most */
+select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='rgba(255,255,255,0.5)'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+    background-position: right 1rem center;
+    background-repeat: no-repeat;
+    background-size: 1.5em 1.5em;
+}

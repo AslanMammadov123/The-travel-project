@@ -19,6 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
         maxZoom: 19
     }).addTo(map);
 
+<<<<<<< HEAD
     // Fetch Azerbaijan GeoJSON and draw labels ONLY inside the boundary
     fetch('https://nominatim.openstreetmap.org/search.php?q=Azerbaijan&polygon_geojson=1&format=json')
         .then(res => res.json())
@@ -48,6 +49,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
+=======
+>>>>>>> parent of e2e354f (feat: Highlight Azerbaijan by dimming the rest of the world)
     let currentMarker = null;
     let currentRoute = null; // Store the route layer
 

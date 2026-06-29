@@ -19,35 +19,22 @@ document.addEventListener('DOMContentLoaded', () => {
         maxZoom: 19
     }).addTo(map);
 
-    // Fetch Azerbaijan GeoJSON and create an inverted polygon to dim the outside world
+    // Fetch Azerbaijan GeoJSON and draw a subtle highlight
     fetch('https://nominatim.openstreetmap.org/search.php?q=Azerbaijan&polygon_geojson=1&format=json')
         .then(res => res.json())
         .then(data => {
             if (data && data[0] && data[0].geojson) {
                 const geojson = data[0].geojson;
                 
-                // Create world bounding box
-                const worldCoords = [
-                    [90, -180], [90, 180], [-90, 180], [-90, -180]
-                ];
-                
-                // Extract Azerbaijan coordinates to create holes
-                let holes = [];
-                if (geojson.type === 'Polygon') {
-                    holes.push(geojson.coordinates[0].map(coord => [coord[1], coord[0]]));
-                } else if (geojson.type === 'MultiPolygon') {
-                    geojson.coordinates.forEach(polygon => {
-                        holes.push(polygon[0].map(coord => [coord[1], coord[0]]));
-                    });
-                }
-                
-                // Apply the inverted polygon
-                L.polygon([worldCoords, ...holes], {
-                    color: '#E63946', // Outline border color (VIP Red)
-                    weight: 2,        // Border width
-                    fillColor: '#050505', // Mask color
-                    fillOpacity: 0.85, // How dark the outside should be
-                    interactive: false // So it doesn't block clicks
+                // Draw Azerbaijan directly to make it look "selected"
+                L.geoJSON(geojson, {
+                    style: {
+                        color: '#E63946', // Subtle red border
+                        weight: 2,
+                        fillColor: '#E63946',
+                        fillOpacity: 0.05, // Very subtle red tint over the country
+                        interactive: false
+                    }
                 }).addTo(map);
             }
         });

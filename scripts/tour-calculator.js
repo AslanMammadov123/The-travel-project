@@ -108,6 +108,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         // Update UI with distance
                         destDistance.textContent = `~${distanceKm} km from Baku`;
                         destDistance.style.opacity = '1';
+                        
+                        // Update marker popup
+                        currentMarker.setPopupContent(`<strong style="color:black;">${dest.name}</strong><br><span style="color:#666; font-size:12px;">~${distanceKm} km from Baku</span>`);
                     }
                 })
                 .catch(err => console.error('Error fetching route:', err));

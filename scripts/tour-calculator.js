@@ -19,23 +19,32 @@ document.addEventListener('DOMContentLoaded', () => {
         maxZoom: 19
     }).addTo(map);
 
-    // Fetch Azerbaijan GeoJSON and draw a subtle highlight
+    // Fetch Azerbaijan GeoJSON and draw labels ONLY inside the boundary
     fetch('https://nominatim.openstreetmap.org/search.php?q=Azerbaijan&polygon_geojson=1&format=json')
         .then(res => res.json())
         .then(data => {
             if (data && data[0] && data[0].geojson) {
                 const geojson = data[0].geojson;
                 
-                // Draw Azerbaijan directly to make it look "selected"
+                // Draw a subtle border around the country
                 L.geoJSON(geojson, {
                     style: {
                         color: '#E63946', // Subtle red border
                         weight: 2,
-                        fillColor: '#E63946',
-                        fillOpacity: 0.05, // Very subtle red tint over the country
+                        fillOpacity: 0, // No fill tint needed now
                         interactive: false
                     }
                 }).addTo(map);
+
+                // Use BoundaryCanvas to load a labels-only tile layer, clipped to the country
+                if (L.TileLayer.BoundaryCanvas) {
+                    L.TileLayer.BoundaryCanvas.createFromLayer(
+                        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png', {
+                            attribution: '&copy; CARTO'
+                        }),
+                        { boundary: geojson }
+                    ).addTo(map);
+                }
             }
         });
 

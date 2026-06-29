@@ -7,8 +7,8 @@ const tourData = {
             basePrice: 150,
             coordinates: [40.9833, 47.8500], // Lat, Lng
             photos: [
-                'images/qabala_nature.jpg', // Placeholders, can be replaced by real images later
-                'images/qabala_resort.jpg'
+                'images/qabala_nature.png', // Placeholders, can be replaced by real images later
+                'images/qabala_resort.png'
             ]
         },
         shahdag: {

@@ -87,7 +87,10 @@
             <!-- Photos Container -->
             <div>
                 <span class="text-red text-xs uppercase tracking-widest mb-3 block">Destination Preview</span>
-                <h3 id="dest-title" class="text-3xl font-serif mb-2">Select a Destination</h3>
+                <h3 class="text-3xl font-serif mb-2 flex items-baseline gap-3">
+                    <span id="dest-title">Select a Destination</span>
+                    <span id="dest-distance" class="text-sm font-sans font-medium text-red opacity-0 transition-opacity"></span>
+                </h3>
                 <p id="dest-desc" class="text-white/60 font-light text-sm mb-6 min-h-[40px]">Configure your tour to see details and photos.</p>
                 
                 <div id="photo-gallery" class="grid grid-cols-2 gap-4">

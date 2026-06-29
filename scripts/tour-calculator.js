@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }).addTo(map);
 
     let currentMarker = null;
+    let currentRoute = null; // Store the route layer
 
     // 2. DOM Elements
     const destSelect = document.getElementById('destination-select');
@@ -21,6 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const totalPriceEl = document.getElementById('total-price');
     
     const destTitle = document.getElementById('dest-title');
+    const destDistance = document.getElementById('dest-distance');
     const destDesc = document.getElementById('dest-desc');
     const photoGallery = document.getElementById('photo-gallery');
 
@@ -69,9 +71,52 @@ document.addEventListener('DOMContentLoaded', () => {
         if (currentMarker) {
             map.removeLayer(currentMarker);
         }
-        map.flyTo(dest.coordinates, 10, { duration: 1.5 });
+        if (currentRoute) {
+            map.removeLayer(currentRoute);
+        }
+        
         currentMarker = L.marker(dest.coordinates).addTo(map);
         currentMarker.bindPopup(`<strong style="color:black;">${dest.name}</strong>`).openPopup();
+
+        // Fetch Route from Baku (40.4093, 49.8671) to Destination using OSRM
+        const bakuLat = 40.4093, bakuLng = 49.8671;
+        const destLat = dest.coordinates[0], destLng = dest.coordinates[1];
+        
+        destDistance.style.opacity = '0';
+        
+        // Only route if destination is not Baku
+        if (destId !== 'baku') {
+            fetch(`https://router.project-osrm.org/route/v1/driving/${bakuLng},${bakuLat};${destLng},${destLat}?overview=full&geometries=geojson`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.routes && data.routes.length > 0) {
+                        const route = data.routes[0];
+                        const distanceKm = (route.distance / 1000).toFixed(1);
+                        
+                        // Draw route on map
+                        currentRoute = L.geoJSON(route.geometry, {
+                            style: {
+                                color: '#E63946',
+                                weight: 4,
+                                opacity: 0.8,
+                                dashArray: '5, 10'
+                            }
+                        }).addTo(map);
+                        
+                        // Fit bounds to show the whole route
+                        map.fitBounds(currentRoute.getBounds(), { padding: [50, 50] });
+                        
+                        // Update UI with distance
+                        destDistance.textContent = `~${distanceKm} km from Baku`;
+                        destDistance.style.opacity = '1';
+                    }
+                })
+                .catch(err => console.error('Error fetching route:', err));
+        } else {
+            map.flyTo(dest.coordinates, 11, { duration: 1.5 });
+            destDistance.textContent = `(Start Point)`;
+            destDistance.style.opacity = '1';
+        }
 
         // Update Photos
         photoGallery.innerHTML = '';

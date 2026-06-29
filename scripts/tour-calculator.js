@@ -1,0 +1,132 @@
+document.addEventListener('DOMContentLoaded', () => {
+    // 1. Initialize Leaflet Map
+    // Baku default coordinates
+    const map = L.map('map', {
+        zoomControl: false // Custom position if needed, or hide it for a cleaner look
+    }).setView([40.4093, 49.8671], 7);
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+        subdomains: 'abcd',
+        maxZoom: 19
+    }).addTo(map);
+
+    let currentMarker = null;
+
+    // 2. DOM Elements
+    const destSelect = document.getElementById('destination-select');
+    const driverSelect = document.getElementById('driver-select');
+    const daysInput = document.getElementById('days-input');
+    const activitiesContainer = document.getElementById('activities-container');
+    const totalPriceEl = document.getElementById('total-price');
+    
+    const destTitle = document.getElementById('dest-title');
+    const destDesc = document.getElementById('dest-desc');
+    const photoGallery = document.getElementById('photo-gallery');
+
+    // 3. Populate Form from data.js
+    // Populate Destinations
+    Object.values(tourData.destinations).forEach(dest => {
+        const option = document.createElement('option');
+        option.value = dest.id;
+        option.textContent = `${dest.name} (Base: $${dest.basePrice})`;
+        destSelect.appendChild(option);
+    });
+
+    // Populate Drivers
+    Object.values(tourData.drivers).forEach(driver => {
+        const option = document.createElement('option');
+        option.value = driver.id;
+        option.textContent = `${driver.name} (+$${driver.dailyRate}/day)`;
+        driverSelect.appendChild(option);
+    });
+
+    // Populate Activities
+    Object.values(tourData.activities).forEach(act => {
+        const div = document.createElement('div');
+        div.className = 'flex items-center justify-between bg-white/5 border border-white/10 p-3 rounded-sm hover:border-red/50 transition-colors cursor-pointer';
+        
+        div.innerHTML = `
+            <label class="flex items-center gap-3 cursor-pointer w-full">
+                <input type="checkbox" value="${act.id}" data-price="${act.price}" class="activity-cb w-4 h-4 accent-red bg-black border-white/20">
+                <span class="text-sm text-white/80">${act.name}</span>
+            </label>
+            <span class="text-xs text-white/50">+$${act.price}</span>
+        `;
+        activitiesContainer.appendChild(div);
+    });
+
+    // 4. Update UI Function
+    const updateDestinationUI = (destId) => {
+        if (!destId) return;
+        const dest = tourData.destinations[destId];
+        
+        // Update Text
+        destTitle.textContent = dest.name;
+        destDesc.textContent = dest.description;
+
+        // Update Map
+        if (currentMarker) {
+            map.removeLayer(currentMarker);
+        }
+        map.flyTo(dest.coordinates, 10, { duration: 1.5 });
+        currentMarker = L.marker(dest.coordinates).addTo(map);
+        currentMarker.bindPopup(`<strong style="color:black;">${dest.name}</strong>`).openPopup();
+
+        // Update Photos
+        photoGallery.innerHTML = '';
+        dest.photos.forEach(photoSrc => {
+            const img = document.createElement('img');
+            img.src = photoSrc;
+            img.alt = dest.name;
+            img.className = 'w-full h-48 object-cover rounded-sm border border-white/10 hover:border-red/50 transition-all duration-300 hover:scale-[1.02]';
+            // Fallback for missing images
+            img.onerror = function() {
+                this.onerror = null;
+                this.src = 'https://via.placeholder.com/400x300/111111/E63946?text=VIP+Preview';
+            };
+            photoGallery.appendChild(img);
+        });
+    };
+
+    // 5. Calculation Function
+    const calculateTotal = () => {
+        let total = 0;
+        const destId = destSelect.value;
+        const driverId = driverSelect.value;
+        const days = parseInt(daysInput.value) || 1;
+
+        if (destId && tourData.destinations[destId]) {
+            total += tourData.destinations[destId].basePrice;
+        }
+
+        if (driverId && tourData.drivers[driverId]) {
+            total += (tourData.drivers[driverId].dailyRate * days);
+        }
+
+        // Add selected activities
+        document.querySelectorAll('.activity-cb:checked').forEach(cb => {
+            total += parseFloat(cb.dataset.price);
+        });
+
+        // Animate price update
+        totalPriceEl.style.opacity = '0';
+        setTimeout(() => {
+            totalPriceEl.textContent = `$${total.toLocaleString()}`;
+            totalPriceEl.style.opacity = '1';
+        }, 200);
+    };
+
+    // 6. Event Listeners
+    destSelect.addEventListener('change', (e) => {
+        updateDestinationUI(e.target.value);
+        calculateTotal();
+    });
+
+    driverSelect.addEventListener('change', calculateTotal);
+    daysInput.addEventListener('input', calculateTotal);
+    
+    document.querySelectorAll('.activity-cb').forEach(cb => {
+        cb.addEventListener('change', calculateTotal);
+    });
+});

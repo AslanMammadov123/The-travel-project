@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth bg-[#050505]">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIP Concierge | Tour Calculator</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        black: '#050505',
+                        red: '#E63946',
+                        offwhite: '#F0F0F0',
+                        glass: 'rgba(255, 255, 255, 0.03)',
+                        glassBorder: 'rgba(255, 255, 255, 0.1)'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="style/main.css">
+    
+    <!-- Leaflet CSS for Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+    <style>
+        /* Custom map styling to make it darker */
+        .leaflet-layer,
+        .leaflet-control-zoom-in,
+        .leaflet-control-zoom-out,
+        .leaflet-control-attribution {
+            filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+        }
+        .leaflet-container {
+            background: #050505;
+            font-family: 'Inter', sans-serif;
+        }
+        .leaflet-popup-content-wrapper {
+            background-color: #050505;
+            color: #F0F0F0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0px;
+        }
+        .leaflet-popup-tip {
+            background-color: #050505;
+        }
+    </style>
+</head>
+<body class="bg-black text-offwhite font-sans antialiased selection:bg-red selection:text-black min-h-screen flex flex-col">
+
+    <!-- Navigation -->
+    <nav class="w-full z-50 py-6 px-6 lg:px-12 border-b border-white/10 bg-black/80 backdrop-blur-md sticky top-0">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="index.html" class="font-serif text-2xl font-bold tracking-widest text-white">AZERBAIJAN<span class="text-red">VIP</span></a>
+            <div class="hidden md:flex gap-10 items-center">
+                <a href="index.html" class="text-xs uppercase tracking-[0.2em] text-white/70 hover:text-red transition-colors">&larr; Back to Home</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl mx-auto w-full px-6 lg:px-12 py-12 grid grid-cols-1 lg:grid-cols-12 gap-10">
+        
+        <!-- Left Column: Map & Photos (Span 7) -->
+        <div class="lg:col-span-7 flex flex-col gap-8">
+            
+            <!-- Map Container -->
+            <div class="w-full h-[400px] border border-glassBorder rounded-sm overflow-hidden relative group">
+                <div id="map" class="absolute inset-0 w-full h-full z-10"></div>
+                <!-- Overlay border for aesthetics -->
+                <div class="absolute inset-0 border border-white/5 z-20 pointer-events-none"></div>
+            </div>
+
+            <!-- Photos Container -->
+            <div>
+                <span class="text-red text-xs uppercase tracking-widest mb-3 block">Destination Preview</span>
+                <h3 id="dest-title" class="text-3xl font-serif mb-2">Select a Destination</h3>
+                <p id="dest-desc" class="text-white/60 font-light text-sm mb-6 min-h-[40px]">Configure your tour to see details and photos.</p>
+                
+                <div id="photo-gallery" class="grid grid-cols-2 gap-4">
+                    <!-- Photos injected via JS -->
+                    <div class="h-48 bg-white/5 animate-pulse rounded-sm border border-white/10 flex items-center justify-center text-white/20 text-xs tracking-widest">NO IMAGE</div>
+                    <div class="h-48 bg-white/5 animate-pulse rounded-sm border border-white/10 flex items-center justify-center text-white/20 text-xs tracking-widest">NO IMAGE</div>
+                </div>
+            </div>
+            
+        </div>
+
+        <!-- Right Column: Calculator Panel (Span 5) -->
+        <div class="lg:col-span-5 relative">
+            
+            <div class="bg-glass border border-glassBorder backdrop-blur-xl p-6 md:p-8 rounded-sm sticky top-32">
+                <h2 class="text-2xl font-serif mb-6 border-b border-white/10 pb-4">Tour Configuration</h2>
+                
+                <form id="calculator-form" class="flex flex-col gap-6">
+                    
+                    <!-- Destination Selection -->
+                    <div>
+                        <label class="block text-xs uppercase tracking-widest text-white/50 mb-2">1. Select Destination</label>
+                        <select id="destination-select" class="w-full bg-black/50 border border-white/20 rounded-none px-4 py-3 text-white focus:border-red focus:outline-none appearance-none transition-colors">
+                            <option value="" disabled selected>-- Choose Destination --</option>
+                            <!-- Injected by JS -->
+                        </select>
+                    </div>
+
+                    <!-- Days Selection -->
+                    <div>
+                        <label class="block text-xs uppercase tracking-widest text-white/50 mb-2">2. Number of Days</label>
+                        <input type="number" id="days-input" min="1" max="14" value="1" class="w-full bg-black/50 border border-white/20 rounded-none px-4 py-3 text-white focus:border-red focus:outline-none">
+                    </div>
+
+                    <!-- Driver / Fleet Selection -->
+                    <div>
+                        <label class="block text-xs uppercase tracking-widest text-white/50 mb-2">3. VIP Fleet Selection</label>
+                        <select id="driver-select" class="w-full bg-black/50 border border-white/20 rounded-none px-4 py-3 text-white focus:border-red focus:outline-none appearance-none transition-colors">
+                            <option value="" disabled selected>-- Choose Vehicle --</option>
+                            <!-- Injected by JS -->
+                        </select>
+                    </div>
+
+                    <!-- Activities Checkboxes -->
+                    <div>
+                        <label class="block text-xs uppercase tracking-widest text-white/50 mb-3">4. Add-on Experiences</label>
+                        <div id="activities-container" class="flex flex-col gap-3">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Total Panel -->
+                <div class="mt-8 pt-6 border-t border-white/10">
+                    <div class="flex justify-between items-end mb-2">
+                        <span class="text-xs uppercase tracking-widest text-white/50">Total Estimation</span>
+                        <span class="text-3xl font-serif text-white" id="total-price">$0</span>
+                    </div>
+                    <p class="text-[10px] text-white/40 mb-6">* Prices are base estimates and subject to concierge confirmation.</p>
+                    
+                    <button class="w-full border border-red text-red px-6 py-4 rounded-none font-medium uppercase tracking-widest text-xs hover:bg-red hover:text-black transition-all duration-500">
+                        Request Final Quote
+                    </button>
+                </div>
+            </div>
+            
+        </div>
+    </main>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <!-- Custom Scripts -->
+    <script src="scripts/data.js"></script>
+    <script src="scripts/tour-calculator.js"></script>
+</body>
+</html>

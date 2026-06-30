@@ -1,17 +1,8 @@
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Initialize Leaflet Map
-    // Define bounds for Azerbaijan
-    const azerbaijanBounds = L.latLngBounds(
-        [38.3, 44.5], // Southwest corner
-        [42.0, 50.8]  // Northeast corner
-    );
-
     // Baku default coordinates
     const map = L.map('map', {
-        zoomControl: false, // Custom position if needed, or hide it for a cleaner look
-        maxBounds: azerbaijanBounds,
-        maxBoundsViscosity: 1.0, // Prevents bouncing outside the bounds
-        minZoom: 6
+        zoomControl: false // Custom position if needed, or hide it for a cleaner look
     }).setView([40.4093, 49.8671], 7);
 
     L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png', {
